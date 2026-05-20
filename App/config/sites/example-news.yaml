@@ -1,0 +1,34 @@
+name: "example-news"
+url: "https://example.com/news"
+enabled: true
+schedule: "0 */6 * * *"
+
+pagination:
+  type: next_page
+  next_selector: "a.pagination__next"
+  max_pages: 20
+
+selectors:
+  container: "article.story"
+  fields:
+    title:
+      selector: "h2.story__title a"
+      attribute: text
+    url:
+      selector: "h2.story__title a"
+      attribute: href
+      transform: absolute_url
+    summary:
+      selector: "p.story__excerpt"
+      attribute: text
+      optional: true
+    published_date:
+      selector: "time.story__date"
+      attribute: datetime
+      optional: true
+
+dedup:
+  fields: ["url"]
+
+notifiers:
+  - console

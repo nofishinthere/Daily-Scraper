@@ -1,0 +1,28 @@
+name: "demo-httpbin"
+url: "https://httpbin.org/html"
+enabled: true
+schedule: "7 */12 * * *"
+
+pagination:
+  type: none
+
+selectors:
+  container: "body"
+  fields:
+    title:
+      selector: "h1"
+      attribute: text
+    body_text:
+      selector: "p"
+      attribute: text
+    url:
+      selector: "a"
+      attribute: href
+      transform: absolute_url
+      optional: true
+
+dedup:
+  fields: ["title"]
+
+notifiers:
+  - console

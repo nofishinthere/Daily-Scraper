@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Sites — Daily Scraper{% endblock %}
+{% block content %}
+
+<h2 style="margin-bottom:20px;">Configured Sites</h2>
+<div class="card">
+    <table>
+        <thead><tr><th>Name</th><th>Config Path</th><th>Status</th><th>Created</th><th>Updated</th></tr></thead>
+        <tbody>
+        {% for s in sites %}
+        <tr>
+            <td><a href="/site/{{ s.name }}">{{ s.name }}</a></td>
+            <td><code>{{ s.config_path }}</code></td>
+            <td>{% if s.enabled %}<span class="badge badge-ok">Enabled</span>{% else %}<span class="badge badge-fail">Disabled</span>{% endif %}</td>
+            <td>{{ s.created_at }}</td>
+            <td>{{ s.updated_at }}</td>
+        </tr>
+        {% endfor %}
+        {% if not sites %}
+        <tr><td colspan="5" style="color:#999;text-align:center;">No sites configured.</td></tr>
+        {% endif %}
+        </tbody>
+    </table>
+</div>
+<p style="margin-top:16px;color:#718096;font-size:13px;">
+    Add site configurations as YAML files in <code>config/sites/</code>. Run <code>python run.py select &lt;url&gt;</code> to create them visually.
+</p>
+
+{% endblock %}

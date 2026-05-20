@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — Daily Scraper{% endblock %}
+{% block content %}
+
+<h2 style="margin-bottom:20px;">Dashboard</h2>
+
+{% set s = stats %}
+<div class="stat-grid">
+    <div class="card stat"><div class="number">{{ s.total_sites }}</div><div class="label">Active Sites</div></div>
+    <div class="card stat"><div class="number">{{ s.total_items }}</div><div class="label">Total Items Stored</div></div>
+    <div class="card stat"><div class="number">{{ s.recent_runs_total }}</div><div class="label">Recent Runs (30)</div></div>
+    <div class="card stat"><div class="number">{{ s.success_rate }}</div><div class="label">Success Rate</div></div>
+</div>
+
+<div class="flex-between" style="margin-bottom:12px;">
+    <h3>Scheduled Jobs</h3>
+</div>
+<div class="card">
+    <table>
+        <thead><tr><th>Site</th><th>Schedule</th><th>Enabled</th><th>Next Run</th></tr></thead>
+        <tbody>
+        {% for j in jobs %}
+        <tr>
+            <td><a href="/site/{{ j.site_name }}">{{ j.site_name }}</a></td>
+            <td><code>{{ j.schedule }}</code></td>
+            <td>{% if j.enabled %}<span class="badge badge-ok">ON</span>{% else %}<span class="badge badge-fail">OFF</span>{% endif %}</td>
+            <td>{{ j.next_run or '—' }}</td>
+        </tr>
+        {% endfor %}
+        {% if not jobs %}
+        <tr><td colspan="4" style="color:#999;text-align:center;">No scheduled jobs. Add YAML files to config/sites/</td></tr>
+        {% endif %}
+        </tbody>
+    </table>
+</div>
+
+<div class="flex-between" style="margin-bottom:12px;">
+    <h3>Recent Crawl Runs</h3>
+</div>
+<div class="card">
+    <table>
+        <thead><tr><th>Site</th><th>Status</th><th>New Items</th><th>Started</th><th>Finished</th></tr></thead>
+        <tbody>
+        {% for r in s.recent_runs %}
+        <tr>
+            <td><a href="/site/{{ r.site_name }}">{{ r.site_name }}</a></td>
+            <td>
+                {% if r.status == 'completed' %}<span class="badge badge-ok">OK</span>
+                {% elif r.status == 'failed' %}<span class="badge badge-fail">FAIL</span>
+                {% else %}<span class="badge badge-running">{{ r.status }}</span>
+                {% endif %}
+            </td>
+            <td><span class="badge-new">{{ r.items_new }}</span></td>
+            <td>{{ r.started_at }}</td>
+            <td>{{ r.finished_at or '—' }}</td>
+        </tr>
+        {% endfor %}
+        {% if not s.recent_runs %}
+        <tr><td colspan="5" style="color:#999;text-align:center;">No crawl runs yet.</td></tr>
+        {% endif %}
+        </tbody>
+    </table>
+</div>
+
+{% endblock %}

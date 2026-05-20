@@ -1,0 +1,39 @@
+database:
+  path: "data/scraper.db"
+
+defaults:
+  anti_detect:
+    request_delay_min: 1.0
+    request_delay_max: 3.0
+    rotate_user_agent: true
+    headless: true
+  pagination:
+    max_pages: 50
+    scroll_pause: 2.0
+  retry:
+    max_retries: 3
+    base_delay: 1.0
+    backoff_factor: 2.0
+  dedup:
+    fields: ["url"]
+
+notifiers:
+  console:
+    enabled: true
+  webhook:
+    enabled: false
+    url: ""
+    headers: {}
+  email:
+    enabled: false
+    smtp_host: ""
+    smtp_port: 587
+    smtp_user: ""
+    smtp_password: ""
+    from_addr: ""
+    to_addrs: []
+
+web:
+  host: "127.0.0.1"
+  port: 5000
+  debug: false

@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block title %}{{ site_name }} — Daily Scraper{% endblock %}
+{% block content %}
+
+<div class="flex-between" style="margin-bottom:16px;">
+    <h2>{{ site_name }}</h2>
+    <form method="POST" action="/crawl/{{ site_name }}" style="display:inline;">
+        <button class="btn btn-primary">&#x1F504; Crawl Now</button>
+    </form>
+</div>
+
+<div class="stat-grid" style="margin-bottom:20px;">
+    <div class="card stat"><div class="number">{{ total }}</div><div class="label">Total Items</div></div>
+    <div class="card stat"><div class="number">{{ runs|length }}</div><div class="label">Recent Runs</div></div>
+</div>
+
+<h3 style="margin-bottom:12px;">Recent Crawl History</h3>
+<div class="card">
+    <table>
+        <thead><tr><th>Status</th><th>Found</th><th>New</th><th>Started</th><th>Error</th></tr></thead>
+        <tbody>
+        {% for r in runs %}
+        <tr>
+            <td>
+                {% if r.status == 'completed' %}<span class="badge badge-ok">OK</span>
+                {% elif r.status == 'failed' %}<span class="badge badge-fail">FAIL</span>
+                {% else %}<span class="badge badge-running">{{ r.status }}</span>
+                {% endif %}
+            </td>
+            <td>{{ r.items_found }}</td>
+            <td><span class="badge-new">{{ r.items_new }}</span></td>
+            <td>{{ r.started_at }}</td>
+            <td style="max-width:300px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">{{ r.error or '—' }}</td>
+        </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<h3 style="margin:20px 0 12px;">Scraped Items</h3>
+<div class="card">
+    <table>
+        <thead><tr><th>Title</th><th>URL</th><th>Extracted</th></tr></thead>
+        <tbody>
+        {% for item in items %}
+        <tr>
+            <td>
+                <strong>{{ item.title or (item.parsed_data.get('title') or '—') }}</strong>
+                {% for key, val in item.parsed_data.items() %}
+                    {% if key not in ('title', 'url', '_fingerprint') and val %}
+                    <br><small style="color:#718096;">{{ key }}: {{ val }}</small>
+                    {% endif %}
+                {% endfor %}
+            </td>
+            <td>
+                {% set link = item.url or item.parsed_data.get('url') %}
+                {% if link %}<a href="{{ link }}" target="_blank" style="font-size:12px;">{{ link[:60] }}{% if link|length > 60 %}...{% endif %}</a>{% else %}—{% endif %}
+            </td>
+            <td style="font-size:12px;color:#a0aec0;">{{ item.extracted_at }}</td>
+        </tr>
+        {% endfor %}
+        {% if not items %}
+        <tr><td colspan="3" style="color:#999;text-align:center;">No items yet. Click "Crawl Now" to fetch.</td></tr>
+        {% endif %}
+        </tbody>
+    </table>
+</div>
+
+{% if total_pages > 1 %}
+<div class="pagination">
+    {% for p in range(1, total_pages + 1) %}
+        {% if p == page %}
+        <span class="current">{{ p }}</span>
+        {% else %}
+        <a href="?page={{ p }}">{{ p }}</a>
+        {% endif %}
+    {% endfor %}
+</div>
+{% endif %}
+
+{% endblock %}

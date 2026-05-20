@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}All Items — Daily Scraper{% endblock %}
+{% block content %}
+
+<h2 style="margin-bottom:20px;">All Scraped Items</h2>
+<div class="card">
+    <table>
+        <thead><tr><th>Site</th><th>Title</th><th>URL</th><th>Extracted</th></tr></thead>
+        <tbody>
+        {% for item in items %}
+        <tr>
+            <td><a href="/site/{{ item.site_name }}">{{ item.site_name }}</a></td>
+            <td>{{ item.title or '—' }}</td>
+            <td>
+                {% if item.url %}
+                <a href="{{ item.url }}" target="_blank" style="font-size:12px;">{{ item.url[:50] }}{% if item.url|length > 50 %}...{% endif %}</a>
+                {% else %}—{% endif %}
+            </td>
+            <td style="font-size:12px;color:#a0aec0;">{{ item.extracted_at }}</td>
+        </tr>
+        {% endfor %}
+        {% if not items %}
+        <tr><td colspan="4" style="color:#999;text-align:center;">No items yet.</td></tr>
+        {% endif %}
+        </tbody>
+    </table>
+</div>
+
+{% if page > 1 %}
+<div class="pagination">
+    <a href="?page={{ page - 1 }}">&laquo; Previous</a>
+    <a href="?page={{ page + 1 }}">Next &raquo;</a>
+</div>
+{% endif %}
+
+{% endblock %}
